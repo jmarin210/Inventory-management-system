@@ -1,0 +1,149 @@
+#Joshua Marin
+#Honors Project
+#Description: Create a system for an inventory that
+#allows users to add, update, delete, search, and display clothing items within an inventory.
+#In addition, the system has to generate reports such as alerts to indicate low stock and the
+#total value of the inventory.
+
+#Create ClothingItem class
+class ClothingItem:
+    def __init__(self, item_id, name, gender, size, color, price, quantity):
+        self.item_id = item_id
+        self.name = name
+        self.gender = gender
+        self.size = size
+        self.color = color
+        self.price = price
+        self.quantity = quantity
+        
+    def add_quantity(self, quantity):
+        self.quantity += quantity
+        
+    def remove_quantity(self, quantity):
+        if self.quantity >= quantity:
+            self.quantity -= quantity
+        else:
+            print(f"Not enough quantity of {self.name}")
+            
+    def total_value(self):
+        return self.price * self.quantity
+    
+    def display_info(self):
+        print(f"ID: {self.item_id}")
+        print(f"Name: {self.name}")
+        print(f"Gender: {self.gender}")
+        print(f"Size: {self.size}")
+        print(f"Color: {self.color}")
+        print(f"Price: ${self.price:.2f}")
+        print(f"Quantity: {self.quantity}")
+        print(f'Total Value: {self.total_value():.2f}')
+        print('-----------------------------------')
+        
+# Create Inventory class
+class Inventory:
+    def __init__(self):
+        self.items = {}
+    
+    def add_item(self, item):
+        self.items[item.item_id] = item
+        
+    def search_item(self, item_id):
+        if item_id in self.items:
+            return self.items[item_id]
+        else:
+            print('Item not found')
+        
+    def display_inventory(self):
+        if not self.items:
+            print("Inventory is empty")
+        else:
+            for item in self.items.values():
+                item.display_info()
+                
+    def remove_item(self, item_id):
+        if item_id in self.items:
+            del self.items[item_id]
+            print("Item removed successfully")
+        else:
+            print("Item not found")
+    
+    def value_inventory(self):
+        return sum(item.total_value()for item in self.items.values())
+        
+    def reorder_items(self):
+        for item in self.items.values():
+            if item.quantity < 5 and item.quantity > 0:
+                print("You need to reorder:", item.name) 
+            else:
+                print(item.name, "is stocked")
+        
+# Main program       
+def main():
+    inventory = Inventory()
+
+    while True:
+        print("\n--- Clothing Store Inventory ---")
+        print("1. Add Item")
+        print("2. View Inventory")
+        print("3. Search Item")
+        print("4. Remove Item")
+        print("5. Total Inventory Value")
+        print("6. Reorder")
+        print("7. Exit")
+
+        choice = int(input("Choose an option: "))
+
+        if choice == 1:
+            print()
+            item_id = input("Enter ID: ")
+            name = input("Enter name: ")
+            gender = input("Enter gender (Men/Women/Unisex): ")
+            size = input("Enter size: ")
+            color = input("Enter color: ")
+            price = float(input("Enter price: "))
+            quantity = int(input("Enter quantity: "))
+
+            item = ClothingItem(item_id, name, gender, size, color, price, quantity)
+            inventory.add_item(item)
+
+        elif choice == 2:
+            print()
+            inventory.display_inventory()
+
+        elif choice == 3:
+            print()
+            item_id = input("Enter item ID to search: ")
+            inventory.search_item(item_id)
+            
+            if item:
+                print("\nItem found:")
+                item.display_info()
+            else:
+                print("Item not found")
+
+        elif choice == 4:
+            print()
+            item_id = input("Enter item ID to remove: ")
+            inventory.remove_item(item_id)
+            
+        elif choice == 5:
+            print()
+            total_value = inventory.value_inventory()
+            total_items = sum(item.quantity for item in inventory.items.values())
+            
+            print(f"Total inventory value: ${total_value:.2f}")
+            
+        elif choice == 6:
+            print()
+            inventory.reorder_items()
+
+        elif choice == 7:
+            print()
+            print("Exiting program...")
+            break
+
+        else:
+            print("Invalid option. Try again.")
+
+
+main()
